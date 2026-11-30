@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}Teacher Panel{% endblock %}
+{% block content %}
+<h1>Teacher Panel</h1>
+<p class="muted">Upload study materials and organise them by subject and topic.</p>
+
+<div class="stats">
+  <div class="stat"><strong>{{ stats['files'] }}</strong><span>Materials uploaded</span></div>
+  <div class="stat"><strong>{{ stats['subjects'] }}</strong><span>Subjects covered</span></div>
+  <div class="stat"><strong>{{ stats['downloads'] }}</strong><span>Total downloads</span></div>
+</div>
+
+<div class="grid-2">
+  <section class="card">
+    <h2>Upload material</h2>
+    <form method="post" action="{{ url_for('upload') }}" enctype="multipart/form-data">
+      <input type="hidden" name="_csrf" value="{{ csrf_token }}">
+      <label>Title
+        <input name="title" required maxlength="120" placeholder="e.g. Unit 3 - Normalization notes">
+      </label>
+      <div class="row">
+        <label>Subject
+          <select name="subject_id" required>
+            {% for s in subjects %}<option value="{{ s['id'] }}">{{ s['name'] }}</option>{% endfor %}
+          </select>
+        </label>
+        <label>Topic
+          <input name="topic" required maxlength="80" placeholder="e.g. Database Design">
+        </label>
+      </div>
+      <label>Description <small class="muted">(optional)</small>
+        <textarea name="description" rows="3" maxlength="500"></textarea>
+      </label>
+      <label>File
+        <input type="file" name="file" required>
+      </label>
+      <p class="hint">Allowed: {{ allowed_ext }}. Max {{ max_mb }} MB per file.</p>
+      <button class="btn">Upload</button>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2>Add a subject</h2>
+    <p class="muted">Can't find your subject in the list? Add it here.</p>
+    <form method="post" action="{{ url_for('add_subject') }}" class="inline-form">
+      <input type="hidden" name="_csrf" value="{{ csrf_token }}">
+      <input name="name" required maxlength="60" placeholder="e.g. Data Structures">
+      <button class="btn btn-ghost">Add</button>
+    </form>
+    <h3 class="spaced">Current subjects</h3>
+    <div class="chips">
+      {% for s in subjects %}<span class="chip">{{ s['name'] }}</span>{% endfor %}
+    </div>
+  </section>
+</div>
+
+<section class="card spaced">
+  <h2>My uploaded materials</h2>
+  {% if materials %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Title</th><th>Subject / Topic</th><th>File</th><th>Uploaded</th><th>Downloads</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for m in materials %}
+        <tr>
+          <td><strong>{{ m['title'] }}</strong></td>
+          <td>{{ m['subject_name'] }}<br><small class="muted">{{ m['topic'] }}</small></td>
+          <td>{{ m['original_name'] }}<br><small class="muted">{{ m['size_bytes']|filesize }}</small></td>
+          <td>{{ m['uploaded_at']|pretty_date }}</td>
+          <td>{{ m['downloads'] }}</td>
+          <td class="actions">
+            <a class="btn btn-ghost btn-small" href="{{ url_for('download', material_id=m['id']) }}">Download</a>
+            <form method="post" action="{{ url_for('delete_material', material_id=m['id']) }}"
+                  class="inline" onsubmit="return confirm('Delete this material permanently?');">
+              <input type="hidden" name="_csrf" value="{{ csrf_token }}">
+              <button class="btn btn-danger btn-small">Delete</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <p class="muted">You haven't uploaded anything yet. Use the form above to add your first material.</p>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}My Library{% endblock %}
+{% block content %}
+<h1>My Library</h1>
+<p class="muted">Browse study materials shared by your teachers.</p>
+
+<form class="search" method="get" action="{{ url_for('student_dashboard') }}">
+  <input name="q" value="{{ q }}" placeholder="Search by title, topic or keyword...">
+  {% if subject_id %}<input type="hidden" name="subject" value="{{ subject_id }}">{% endif %}
+  <button class="btn">Search</button>
+  {% if q or subject_id %}<a class="btn btn-ghost" href="{{ url_for('student_dashboard') }}">Clear</a>{% endif %}
+</form>
+
+<div class="chips">
+  <a class="chip {{ 'active' if not subject_id }}" href="{{ url_for('student_dashboard') }}">All subjects</a>
+  {% for s in subjects %}
+    <a class="chip {{ 'active' if subject_id == s['id'] }}"
+       href="{{ url_for('student_dashboard', subject=s['id']) }}">{{ s['name'] }} <small>{{ s['cnt'] }}</small></a>
+  {% endfor %}
+</div>
+
+{% if grouped %}
+  <p class="muted">{{ total }} material{{ '' if total == 1 else 's' }} found</p>
+  {% for subject, topics in grouped.items() %}
+  <section class="subject-block">
+    <h2>{{ subject }}</h2>
+    {% for topic, items in topics.items() %}
+      <h3 class="topic">{{ topic }}</h3>
+      <div class="cards">
+        {% for m in items %}
+        <article class="card material">
+          <span class="ext">{{ m['original_name']|ext }}</span>
+          <div class="material-body">
+            <h4>{{ m['title'] }}</h4>
+            {% if m['description'] %}<p>{{ m['description'] }}</p>{% endif %}
+            <p class="meta">By {{ m['teacher_name'] }} · {{ m['uploaded_at']|pretty_date }} · {{ m['size_bytes']|filesize }}</p>
+          </div>
+          <a class="btn btn-small" href="{{ url_for('download', material_id=m['id']) }}">Download</a>
+        </article>
+        {% endfor %}
+      </div>
+    {% endfor %}
+  </section>
+  {% endfor %}
+{% else %}
+  <div class="card empty">
+    <h3>Nothing here yet</h3>
+    <p class="muted">No materials match your search. Try a different keyword or check back after your teachers upload something.</p>
+  </div>
+{% endif %}
+{% endblock %}

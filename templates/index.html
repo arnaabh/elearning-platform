@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>Share study materials,<br>from anywhere.</h1>
+  <p class="lead">EduCloud is a cloud-hosted platform where teachers upload notes, slides and assignments
+    and students find and download them &mdash; organised by subject and topic.</p>
+  <div class="hero-actions">
+    {% if g.user %}
+      <a class="btn" href="{{ url_for('dashboard') }}">Go to my dashboard</a>
+    {% else %}
+      <a class="btn" href="{{ url_for('register') }}">Create an account</a>
+      <a class="btn btn-ghost" href="{{ url_for('login') }}">Log in</a>
+    {% endif %}
+  </div>
+</section>
+
+<section class="features">
+  <article class="card">
+    <h3>&#128193; For teachers</h3>
+    <p>Upload files, group them by subject and topic, see download counts and remove outdated material.</p>
+  </article>
+  <article class="card">
+    <h3>&#128218; For students</h3>
+    <p>Browse every subject, search by keyword and download what you need with one click.</p>
+  </article>
+  <article class="card">
+    <h3>&#9729; Built on the cloud</h3>
+    <p>A SaaS web app hosted on Ubuntu / Amazon EC2, with files kept in Amazon S3 object storage.</p>
+  </article>
+</section>
+{% endblock %}

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Home{% endblock %} · EduCloud</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="{{ url_for('index') }}"><span class="brand-mark">E</span>EduCloud</a>
+      <nav class="nav">
+        {% if g.user %}
+          {% if g.user['role'] == 'teacher' %}
+            <a href="{{ url_for('teacher_dashboard') }}">Teacher Panel</a>
+          {% else %}
+            <a href="{{ url_for('student_dashboard') }}">My Library</a>
+          {% endif %}
+          <span class="who">{{ g.user['name'] }} <em class="role-tag">{{ g.user['role'] }}</em></span>
+          <form method="post" action="{{ url_for('logout') }}" class="inline">
+            <input type="hidden" name="_csrf" value="{{ csrf_token }}">
+            <button class="btn btn-ghost btn-small">Log out</button>
+          </form>
+        {% else %}
+          <a href="{{ url_for('login') }}">Log in</a>
+          <a class="btn btn-small" href="{{ url_for('register') }}">Sign up</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <div class="flash flash-{{ category }}">{{ message }}</div>
+      {% endfor %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      <span class="badge {{ 'badge-cloud' if using_s3 else '' }}">&#9729; {{ storage_label }}</span>
+      <span class="muted">EduCloud · Cloud-Based E-Learning Resource Management Platform</span>
+    </div>
+  </footer>
+</body>
+</html>

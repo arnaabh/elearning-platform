@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Sign up{% endblock %}
+{% block content %}
+<section class="auth card">
+  <h1>Create your account</h1>
+  <p class="muted">Choose whether you are a teacher or a student.</p>
+  <form method="post">
+    <input type="hidden" name="_csrf" value="{{ csrf_token }}">
+    <label>Full name
+      <input name="name" required maxlength="80" autofocus>
+    </label>
+    <label>Email
+      <input type="email" name="email" required>
+    </label>
+    <label>Password <small class="muted">(min. 6 characters)</small>
+      <input type="password" name="password" required minlength="6">
+    </label>
+
+    <fieldset class="roles">
+      <legend>I am a</legend>
+      <label class="radio"><input type="radio" name="role" value="student" checked> Student</label>
+      <label class="radio"><input type="radio" name="role" value="teacher"> Teacher</label>
+    </fieldset>
+
+    {% if teacher_code_required %}
+    <label>Teacher access code <small class="muted">(only needed for teachers)</small>
+      <input name="teacher_code" autocomplete="off">
+    </label>
+    {% endif %}
+
+    <button class="btn btn-block">Sign up</button>
+  </form>
+  <p class="muted center">Already registered? <a href="{{ url_for('login') }}">Log in</a></p>
+</section>
+{% endblock %}
