@@ -1,7 +1,5 @@
 # EduCloud — Cloud-Based E-Learning Resource Management Platform
 
-**Project Topic No. 11 (Cloud Computing)**
-
 A basic educational platform where **teachers upload study materials** and **students access and download them**.
 Materials are organised by **subject and topic**, with separate **teacher** and **student** interfaces.
 
